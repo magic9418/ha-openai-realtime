@@ -34,7 +34,7 @@ substitutions:
   # at /satellite1 so '../../satellite1' resolves (natively it is firmware/voice-pe/home-assistant-voice-pe/../../satellite1);
   # run verify_shared_components.py first. The sibling must be content-identical to the lock.
   # F1a = intermediate consolidated build (NOT FOR FLASH): talkover5 + review fixes + shared components.
-  esp32_fw_version: neo-2026.11.27-office-f1e
+  esp32_fw_version: neo-2026.12.08-office-f1f
   neo_intercom_device_id: office-voice-pe
   # Voice Assistant Phase IDs (for state management)
   voice_assist_idle_phase_id: '1'
@@ -1245,7 +1245,10 @@ micro_wake_word:
   microphone:
     microphone: i2s_mics
     channels: 1
-    gain_factor: 4
+    # XMOS ch1 is NS (no AGC), ~46 dB below AGC level (same as ch0). At gain_factor 4, speech
+    # peaked at 53-170/32768 (RMS 5-12) and the on-device VAD blocked valid wakes. 64 (+24 dB over 4,
+    # applied on the 32-bit sample in MicrophoneSource) matches ch0 uplink_gain_factor and Sat1 levels.
+    gain_factor: 64
   stop_after_detection: false
   models:
     # Primary (and only) wake word — driven by the ${wake_word_model} substitution above.
@@ -1433,10 +1436,10 @@ voice_assistant_websocket:
   microphone: i2s_mics
 
   # Wake-trigger capture: the detector's own view of the room. channel/gain MUST equal the
-  # micro_wake_word `microphone:` block above (channels: 1, gain_factor: 4) so the uploaded audio is
+  # micro_wake_word `microphone:` block above (channels: 1, gain_factor: 64) so the uploaded audio is
   # exactly what the model scored. Model name = basename of ${wake_word_model}.
   enrollment_wake_channel: 1
-  enrollment_wake_gain_factor: 4
+  enrollment_wake_gain_factor: 64
   # Uplink (command) gain, fixed integer, applied on the 32-bit sample for resolution. Channel 0 has
   # been taken after NS (no AGC) since 2026-11-14 and is ~46 dB below the AGC level (measured peak
   # ~135/32768 vs 15000-30000). 64 = +36 dB. Fine trim is the server's per-room `input_gain`.
