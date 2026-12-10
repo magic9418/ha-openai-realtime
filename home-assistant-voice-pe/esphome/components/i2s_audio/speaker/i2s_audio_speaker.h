@@ -77,6 +77,9 @@ class I2SAudioSpeakerBase : public I2SAudioOut, public speaker::Speaker, public 
 
   bool has_buffered_data() const override;
 
+  /// @brief Bytes that can be written right now without blocking; 0 when the speaker task owns no ring buffer.
+  size_t ring_free_bytes() const;
+
   /// @brief Sets the volume of the speaker. Uses the speaker's configured audio dac component. If unavailble, it is
   /// implemented as a software volume control. Overrides the default setter to convert the floating point volume to a
   /// Q15 fixed-point factor.

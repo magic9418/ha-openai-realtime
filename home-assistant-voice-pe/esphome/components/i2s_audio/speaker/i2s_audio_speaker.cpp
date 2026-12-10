@@ -218,6 +218,11 @@ bool I2SAudioSpeakerBase::has_buffered_data() const {
   return false;
 }
 
+size_t I2SAudioSpeakerBase::ring_free_bytes() const {
+  std::shared_ptr<ring_buffer::RingBuffer> temp_ring_buffer = this->audio_ring_buffer_.lock();
+  return temp_ring_buffer != nullptr ? temp_ring_buffer->free() : 0;
+}
+
 void I2SAudioSpeakerBase::speaker_task(void *params) {
   I2SAudioSpeakerBase *this_speaker = (I2SAudioSpeakerBase *) params;
   this_speaker->run_speaker_task();

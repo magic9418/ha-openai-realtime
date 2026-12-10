@@ -34,7 +34,7 @@ substitutions:
   # at /satellite1 so '../../satellite1' resolves (natively it is firmware/voice-pe/home-assistant-voice-pe/../../satellite1);
   # run verify_shared_components.py first. The sibling must be content-identical to the lock.
   # F1a = intermediate consolidated build (NOT FOR FLASH): talkover5 + review fixes + shared components.
-  esp32_fw_version: neo-2026.12.08-office-f1f
+  esp32_fw_version: neo-2026.12.10-office-f1g
   neo_intercom_device_id: office-voice-pe
   # Voice Assistant Phase IDs (for state management)
   voice_assist_idle_phase_id: '1'
@@ -1106,9 +1106,10 @@ speaker:
     channel: stereo  # Voice PE hardware expects stereo
     timeout: never
     # The local I2S component uses five 5 ms hardware DMA blocks (25 ms total),
-    # halving the hard-coded upstream internal-RAM cost. This 50 ms software
-    # ring lives in PSRAM and continues to absorb scheduler jitter.
-    buffer_duration: 50ms
+    # halving the hard-coded upstream internal-RAM cost. This 160 ms software
+    # ring (61,440 bytes = eight 20 ms intercom frames) lives in PSRAM. Drop-in calls fill it without
+    # blocking the main loop, so it must outlast the longest loop stall; 50 ms held only 2.5 frames.
+    buffer_duration: 160ms
     audio_dac: aic3204_dac
   
   # Virtual speaker to combine announcement and media streams together into one output
